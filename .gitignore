@@ -1,0 +1,13 @@
+# datasets (course-provided / external) and large artifacts
+*.pkl
+*.zip
+*.cell
+cache/
+ckpt/
+probs/
+history/
+*.npz
+*.pt
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
