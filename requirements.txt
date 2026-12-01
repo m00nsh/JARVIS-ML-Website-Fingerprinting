@@ -1,0 +1,9 @@
+# Versions used for all reported experiments (Google Colab Pro, Python 3.13.16).
+numpy==2.4.6
+scipy==1.16.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+matplotlib==3.10.0
+# PyTorch 2.14.1 built for CUDA 13.0 (preinstalled in Colab). Elsewhere, install the
+# matching wheel from https://pytorch.org for your CUDA version.
+torch==2.14.1
