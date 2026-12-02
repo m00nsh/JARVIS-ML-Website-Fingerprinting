@@ -71,7 +71,8 @@ The datasets are provided by the course and are **not included in this repositor
 See [`data/README.md`](data/README.md) for where to place them. The extra-credit
 TrafficSliver split data was also provided by the course TAs (also described there).
 
-**Exploratory statistics** (`python -m src.analyze --mode eda`):
+**Exploratory statistics** (monitored: `python -m src.analyze --mode eda`; the unmonitored
+column was computed with the same definitions):
 
 | | Monitored | Unmonitored |
 |---|---|---|
@@ -243,11 +244,22 @@ python -m src.analyze --mode importance
 python -m src.train_classical --mode compare     # one model per slide-16 family
 python -m src.train_classical --mode stack       # 6-model stacking (92.05%)
 
-# The four E0 members (validated runs; best epoch chosen on val)
+# The 11 CNN candidates (validated runs; best epoch chosen on val).
+# The four E0 members are varcnn dir s0, varcnn dir s1, varcnn time s1 and df tik s42.
+python -m src.train_cnn --arch df     --input dir  --len 5000 --seed 42
+python -m src.train_cnn --arch df     --input tik  --len 5000 --seed 42
+python -m src.train_cnn --arch df     --input both --len 5000 --seed 42
+python -m src.train_cnn --arch df     --input dir  --len 10000 --augment --seed 0
+python -m src.train_cnn --arch df     --input dir  --len 10000 --augment --seed 1
+python -m src.train_cnn --arch df     --input both --len 10000 --augment --seed 0
+python -m src.train_cnn --arch df     --input both --len 10000 --augment --seed 1
 python -m src.train_cnn --arch varcnn --input dir  --seed 0
 python -m src.train_cnn --arch varcnn --input dir  --seed 1
+python -m src.train_cnn --arch varcnn --input time --seed 0
 python -m src.train_cnn --arch varcnn --input time --seed 1
-python -m src.train_cnn --arch df     --input tik  --len 5000 --seed 42
+
+# Validation-only greedy selection over the 11 CNNs + classical stack → E0 (98.11%)
+python -m src.ensemble
 
 # E6: refit on train+val with a fixed cosine schedule. The epoch budgets 35 / 46 / 50 / 50
 # are the best validated epochs (logged 0-indexed as 33 / 45 / 49 / 50 in EXPERIMENTS.md)
@@ -259,9 +271,10 @@ python -m src.train_cnn --arch df     --input tik  --len 5000 --seed 42 --refit
 python -m src.refit_eval                          # → 98.24%
 ```
 
-`src.ensemble` reruns the validation-only greedy search over **every** checkpoint in
-`ckpt/`. With the original 12-candidate pool it selects E0 (98.11%). With the enlarged
-31-candidate pool it reproduces the selection-overfitting case E2 (97.95%). The ablation
+`src.ensemble` runs the validation-only greedy search over **every** checkpoint in
+`ckpt/`. With the 12-candidate pool above it selects E0 (98.11%). If the later ablation
+checkpoints are also present (31 candidates), it reproduces the selection-overfitting
+case E2 (97.95%). The ablation
 experiments E1–E23 are documented in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ### 6.2 Open world (`scripts/train_open_world.sh`)
@@ -403,7 +416,8 @@ test**.
 TPR. Mapping to the assignment format: **binary (1/−1) = the TPR / FPR / precision
 columns**, **multi-class (0–94 / −1) = the end-to-end column**. A dedicated 1/−1 binary
 model gives the same result (AUROC 99.99%, TPR 100% / FPR 0.04%). Strict multi-class
-precision (accepted traces that are monitored *and* correctly classified) is 98.53%.
+precision (accepted traces that are monitored *and* correctly classified) is 98.53%
+(computed from the saved predictions, see `docs/REPORT.md` §8).
 
 ### 8.3 Extra credit: TrafficSliver
 
@@ -467,7 +481,8 @@ contain zero cells, which caps accuracy at about 91.2%. Excluding them, accuracy
   98.2–98.3% appears to be set by the amount of data.
 - Open-world negatives for training and evaluation come from the same unmonitored
   collection. Monitored and unmonitored traces also differ in length and load time: a
-  random forest on six summary statistics alone reaches binary AUROC 0.78. Part of the
+  random forest on six summary statistics alone reaches binary AUROC 0.78
+  (`docs/EXPERIMENTS.md`, J-2). Part of the
   near-perfect separation may therefore reflect collection conditions rather than site
   fingerprints.
 - The extra-credit results are specific to the 5-path split data we used. 28.79% still
