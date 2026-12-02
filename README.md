@@ -127,7 +127,7 @@ provided checkpoints also runs on a CPU, only more slowly.
 from google.colab import drive
 drive.mount('/content/drive')
 
-!git clone <repo-url> /content/wf && cd /content/wf && pip install -r requirements.txt
+!git clone https://github.com/m00nsh/JARVIS-ML-Website-Fingerprinting.git /content/wf && cd /content/wf && pip install -r requirements.txt
 
 import os
 os.environ['WF_PROJECT_ROOT'] = '/content/drive/MyDrive/wf_project'  # folder with the .pkl files
