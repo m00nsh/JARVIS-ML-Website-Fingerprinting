@@ -1,6 +1,6 @@
 # Tor Website Fingerprinting with a Diverse CNN Ensemble
 
-**Team JARVIS** · Machine Learning course project (Fall 2026)
+**Team JARVIS** · Machine Learning course project 
 
 We identify which website a Tor user visited **only from encrypted traffic metadata**
 (packet direction and timing). A uniform ensemble of four CNNs that each see a
