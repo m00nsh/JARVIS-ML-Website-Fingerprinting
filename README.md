@@ -105,6 +105,7 @@ All reported experiments were run on **Google Colab Pro**.
 | Platform | Google Colab Pro, data and outputs on Google Drive |
 | GPU | 1 × NVIDIA L4 |
 | System RAM | ≥ 32 GB recommended (input arrays and feature extraction) |
+| CPU | Colab-provided vCPUs; feature extraction and sklearn use up to 8 parallel jobs (`N_JOBS` in `src/config.py`) |
 | Python | 3.13.16 |
 | PyTorch / CUDA | 2.14.1 / CUDA 13.0 (`torch==2.14.1+cu130`) |
 | Other packages | numpy 2.4.6, scipy 1.16.3, scikit-learn 1.6.1, lightgbm 4.6.0, matplotlib 3.10.0 |
@@ -392,7 +393,8 @@ dataset is 5× larger, and simulator augmentation probability p = 0.5 was pre-re
 
 The ensemble beats its best member by **+1.1 pp** because members err on **different
 traces**. Error overlap is 18–32% between members with different inputs and 53% only for
-the two direction seeds. All four members fail on just 35 of 3,800 test traces.
+the two direction seeds (refit members). With the pre-refit E0 members, all four fail on
+just 35 of 3,800 test traces (oracle ceiling 99.08%).
 
 ![Ceiling and selection overfitting](figures/ceiling.png)
 
@@ -436,6 +438,19 @@ precision (accepted traces that are monitored *and* correctly classified) is 98.
 reference values, not the same benchmark. Random guessing is 1.05%. 8.8% of test instances
 contain zero cells, which caps accuracy at about 91.2%. Excluding them, accuracy is 31.35%.
 
+**Open world on split traffic** (pos t-eval 9,500 / neg n-eval 47,500):
+
+| Method | AUROC | Operating point |
+|---|---|---|
+| Frozen 8-model blend + MSP / zneg score | 56.6 / 58.5% | essentially chance |
+| Background class (96-way, 4 timing-family members) | **83.58%** | TPR 36.65% @ FPR 0.45%, precision 94.2% |
+| Hybrid: background detect + final 8-model classify | — | end-to-end success 20.61% (vs. 18.87% for the 96-way head alone) |
+
+The background-class members use the base recipe (trained before simulator augmentation
+was adopted). An earlier study on *simulated* splits (`src/trafficsliver.py`, BWR with
+m = 3 circuits) was superseded once the real 5-path data became available; its numbers are
+kept in `docs/EXPERIMENTS.md` for reference.
+
 ## 9. Interpretation
 
 1. **Diversity beats individual strength.** A fused Var-CNN set a single-model record
@@ -470,7 +485,7 @@ contain zero cells, which caps accuracy at about 91.2%. Excluding them, accuracy
 - **Extra credit** splits by **page load**, so no view of a test load is ever seen in
   training.
 - **Seeds** are fixed (`torch.manual_seed`, `np.random.seed`). With `cudnn.benchmark` and
-  mixed precision, retrained models can differ slightly (about ±0.1 pp). Evaluating the
+  mixed precision, retrained models can differ slightly from the reported numbers. Evaluating the
   released checkpoints reproduces the numbers exactly.
 - **Uncertainty:** test SE ≈ 0.21 pp, so differences of 0.1–0.3 pp are not claimed as
   significant.
