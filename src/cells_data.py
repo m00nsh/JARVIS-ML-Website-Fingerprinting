@@ -1,6 +1,6 @@
 """Load the real TrafficSliver split dataset (.cell files) and cache it.
 
-Source layout (BigEnough, 5-path TrafficSliver, DeepCoAST release):
+Source layout:
     <root>/mon/ts/{site}-{instance}_split_{k}.cell     k = 0..4
     <root>/unmon/ts/{id}_split_{k}.cell
     plus *_join.cell (merged full trace - not used by the attack)
