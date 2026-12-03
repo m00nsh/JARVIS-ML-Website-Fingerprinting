@@ -480,8 +480,8 @@ w\~Dirichlet(1), U(50,70) 배치 단위로 w에 따라 m=3 회선 배정, 공격
 
 ### 실데이터 전환 
 
-mon.zip/unmon.zip = **실제 TrafficSliver 분할 데이터** (BigEnough,
-5-path, DeepCoAST 배포판): `{site}-{inst}_split_{k}.cell` = 회선 k가
+mon.zip/unmon.zip = **실제 TrafficSliver 분할 데이터**: 
+`{site}-{inst}_split_{k}.cell` = 회선 k가
 관측한 부분 트레이스 1개 = 인스턴스 1개. mon 95사이트×200로드×5split
 = 95,000 인스턴스 (+join 병합본은 공격 대상 아님, 미사용). unmon 동일
 규모. 시뮬레이션(BWR m=3)은 폐기, 참고 수치만 유지 (방어 인지 DF
